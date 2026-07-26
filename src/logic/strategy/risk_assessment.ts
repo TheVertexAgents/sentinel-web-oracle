@@ -5,6 +5,7 @@ export type RiskAction = 'HOLD' | 'MONITOR' | 'CLEAR';
 export interface RiskDecision {
   action: RiskAction;
   reason: string;
+  confidenceScore: number;
 }
 
 /**
@@ -20,17 +21,20 @@ export function assessRisk(verdict: ThreatVerdict): RiskDecision {
       return {
         action: 'HOLD',
         reason: `Critical threat detected for ${verdict.asset}. Immediate halt recommended. ${verdict.summary}`,
+        confidenceScore: verdict.confidenceScore,
       };
     case 'ELEVATED':
       return {
         action: 'MONITOR',
         reason: `Elevated risk for ${verdict.asset}. Increased monitoring advised. ${verdict.summary}`,
+        confidenceScore: verdict.confidenceScore,
       };
     case 'NOMINAL':
     default:
       return {
         action: 'CLEAR',
         reason: `No significant threats detected for ${verdict.asset}.`,
+        confidenceScore: verdict.confidenceScore,
       };
   }
 }
