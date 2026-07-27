@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: sentinel-web-oracle
+    runtime: node
+    plan: free
+    branch: main
+    repo: https://github.com/TheVertexAgents/sentinel-web-oracle
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 3008
+      - key: AI_PROVIDER
+        value: groq
+      - key: AI_MODEL
+        value: llama-3.3-70b-versatile
+      - key: BRIGHTDATA_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: AIML_API_KEY
+        sync: false
+      - key: SERP_ZONE
+        value: serp_api1
+      - key: UNLOCKER_ZONE
+        value: web_unlocker1
+      - key: BROWSER_ZONE
+        value: scraping_browser1
