@@ -267,7 +267,7 @@
               <canvas id="riskGauge"></canvas>
               <div id="gaugeLabel" class="absolute inset-0 flex flex-col items-center justify-center mt-2">
                 <span class="text-xl font-black font-mono">0</span>
-                <span class="text-[6px] font-mono text-slate-500 -mt-1 uppercase">Threat</span>
+                <span class="text-[6px] font-mono text-slate-500 -mt-1 uppercase">Conf</span>
               </div>
            </div>
            <div class="flex-1 min-w-0">
@@ -276,6 +276,7 @@
                 <div class="flex items-center gap-1.5">
                   <span id="threatBadge" class="px-1.5 py-0.5 rounded bg-slate-800 text-[8px] font-black tracking-widest uppercase">NOMINAL</span>
                   <span id="riskAction" class="px-1.5 py-0.5 rounded border border-slate-600 text-[8px] font-black tracking-widest uppercase">MONITOR</span>
+                  <span id="confidenceBadge" class="px-1.5 py-0.5 rounded border border-slate-600 text-[8px] font-black tracking-widest uppercase">CONFIDENCE: 0% (LOW)</span>
                 </div>
               </div>
               <div class="text-white text-sm font-semibold leading-snug" id="verdictReason">
@@ -426,7 +427,7 @@
         const items = [...signals, ...signals].map(s => `
           <div class="ticker-item">
             <span class="font-bold text-white">${s.asset}</span>
-            <span class="${s.threatLevel === 'CRITICAL' ? 'text-threat' : 'text-cyan-500'} font-black">${s.threatLevel}</span>
+            <span class="${s.threatLevel === 'CRITICAL' ? 'text-threat' : 'text-cyan-500'} font-black">${s.threatLevel} (CONF: ${s.confidenceScore != null ? s.confidenceScore : 0}%)</span>
             <span class="text-slate-500 opacity-50">${new Date(s.timestamp).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span>
           </div>
         `).join('');
@@ -546,6 +547,30 @@
       else label.querySelector('span:first-child').classList.remove('neon-text-red');
     }
 
+    function getConfidenceInfo(score) {
+      if (score >= 90) {
+        return {
+          text: 'CRITICAL',
+          className: 'bg-red-900/30 text-red-400 border border-red-500/40 shadow-[0_0_8px_rgba(239,68,68,0.3)]'
+        };
+      } else if (score >= 70) {
+        return {
+          text: 'HIGH',
+          className: 'bg-amber-900/30 text-amber-400 border border-amber-500/40 shadow-[0_0_8px_rgba(245,158,11,0.2)]'
+        };
+      } else if (score >= 50) {
+        return {
+          text: 'MEDIUM',
+          className: 'bg-blue-900/30 text-blue-400 border border-blue-500/40'
+        };
+      } else {
+        return {
+          text: 'LOW',
+          className: 'bg-slate-800 text-slate-400 border border-slate-600'
+        };
+      }
+    }
+
     function showVerdict(v) {
       const card = document.getElementById('verdictCard');
       card.classList.remove('hidden');
@@ -560,6 +585,13 @@
       const action = document.getElementById('riskAction');
       action.textContent = v.riskAction;
       action.className = `px-1.5 py-0.5 rounded border text-[8px] font-black tracking-widest uppercase ${isCritical ? 'border-threat text-threat' : 'border-cyan-500 text-cyan-500'}`;
+
+      const confInfo = getConfidenceInfo(v.confidenceScore);
+      const confBadge = document.getElementById('confidenceBadge');
+      if (confBadge) {
+        confBadge.textContent = `CONFIDENCE: ${v.confidenceScore}% (${confInfo.text})`;
+        confBadge.className = `px-1.5 py-0.5 rounded text-[8px] font-black tracking-widest uppercase ${confInfo.className}`;
+      }
 
       document.getElementById('verdictAsset').textContent = v.asset;
       document.getElementById('verdictAsset').className = `text-lg font-black font-mono tracking-tighter ${isCritical ? 'text-threat neon-text-red' : 'text-white'}`;
@@ -581,7 +613,7 @@
       }
 
       initRiskGauge(v.confidenceScore, v.threatLevel);
-      addHistory(v.asset, `SCAN_COMPLETE_${v.threatLevel}`);
+      addHistory(v.asset, `SCAN_COMPLETE_${v.threatLevel} (CONF: ${v.confidenceScore}%)`);
       refreshTicker();
     }
 

@@ -207,8 +207,15 @@ Follow this process:
     summary: parsed.summary || '',
     evidence: parsed.evidence || [],
     timestamp: new Date().toISOString(),
-    confidenceScore: parsed.confidenceScore || 0,
+    confidenceScore: normalizeConfidenceScore(parsed.confidenceScore),
     sourcesChecked: Array.from(metrics.sources),
     brightDataCallsUsed: metrics.calls,
   };
+}
+
+function normalizeConfidenceScore(score: any): number {
+  if (score === undefined || score === null) return 0;
+  const num = Math.round(Number(score));
+  if (isNaN(num)) return 0;
+  return Math.max(0, Math.min(100, num));
 }
