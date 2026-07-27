@@ -1,0 +1,54 @@
+name: Jules PR Notify
+
+on:
+  pull_request:
+    types: [opened, closed, reopened]
+  issues:
+    types: [labeled]
+
+jobs:
+  notify:
+    if: |
+      github.event_name == 'issues' && contains(github.event.issue.labels.*.name, 'jules')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send notification
+        env:
+          HERMES_WEBHOOK_URL: ${{ secrets.HERMES_WEBHOOK_URL }}
+          HERMES_WEBHOOK_SECRET: ${{ secrets.HERMES_WEBHOOK_SECRET }}
+        run: |
+          payload=$(jq -n \
+            --arg repo "${{ github.repository }}" \
+            --arg event "${{ github.event_name }}" \
+            --arg issue_number "${{ github.event.issue.number }}" \
+            --arg issue_title "${{ github.event.issue.title }}" \
+            --arg issue_url "${{ github.event.issue.html_url }}" \
+            '{repo:$repo, event:$event, issue_number:$issue_number, issue_title:$issue_title, issue_url:$issue_url}')
+          curl -sS -X POST "$HERMES_WEBHOOK_URL/jules" \
+            -H "Content-Type: application/json" \
+            -H "X-Hermes-Secret: $HERMES_WEBHOOK_SECRET" \
+            -d "$payload"
+
+  notify-pr:
+    if: |
+      github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send notification
+        env:
+          HERMES_WEBHOOK_URL: ${{ secrets.HERMES_WEBHOOK_URL }}
+          HERMES_WEBHOOK_SECRET: ${{ secrets.HERMES_WEBHOOK_SECRET }}
+        run: |
+          payload=$(jq -n \
+            --arg repo "${{ github.repository }}" \
+            --arg event "pull_request" \
+            --arg pr_number "${{ github.event.pull_request.number }}" \
+            --arg pr_title "${{ github.event.pull_request.title }}" \
+            --arg pr_url "${{ github.event.pull_request.html_url }}" \
+            --arg head "${{ github.event.pull_request.head.ref }}" \
+            --arg base "${{ github.event.pull_request.base.ref }}" \
+            '{repo:$repo, event:$event, pr_number:$pr_number, pr_title:$pr_title, pr_url:$pr_url, head:$head, base:$base}')
+          curl -sS -X POST "$HERMES_WEBHOOK_URL/jules" \
+            -H "Content-Type: application/json" \
+            -H "X-Hermes-Secret: $HERMES_WEBHOOK_SECRET" \
+            -d "$payload"
