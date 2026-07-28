@@ -164,6 +164,12 @@ export async function runAnalyisAndTrack(
   });
 
   // Final broadcast
+  if (emit) {
+    emit({
+      type: 'verdict',
+      verdict: fullVerdict
+    });
+  }
   broadcastToFeed({
     type: 'verdict',
     verdict: fullVerdict
