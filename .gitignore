@@ -4,3 +4,6 @@ dist/
 *.js.map
 *.db
 *.log
+
+.env.local
+.env.local
