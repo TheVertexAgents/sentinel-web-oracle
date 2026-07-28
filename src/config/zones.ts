@@ -9,8 +9,8 @@ const defaultModel =
 
 export const config = {
   brightdata: {
-    apiKey: process.env.BRIGHTDATA_API_KEY!,
     baseUrl: 'https://api.brightdata.com/request',
+    apiKey: process.env.BRIGHTDATA_API_KEY || '',
     serpZone: process.env.SERP_ZONE || 'serp_api1',
     unlockerZone: process.env.UNLOCKER_ZONE || 'web_unlocker1',
     browserZone: process.env.BROWSER_ZONE || 'scraping_browser1',
